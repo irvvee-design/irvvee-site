@@ -44,8 +44,18 @@
   <div class="inner">
     <p class="kicker">Contact</p>
     <h1 class="page-title">お問い合わせ</h1>
-    <p class="lead">アプリや映像についてのご質問・ご依頼などは、下記フォームよりお気軽にお送りください。</p>
+    <p class="lead">アプリや映像についてのご質問・ご依頼などは、下記のメールアドレス、またはフォームよりお気軽にお送りください。</p>
     <address>屋号：IRVVEE（個人事業主）</address>
+    <section class="direct-mail" aria-labelledby="dm-title">
+      <h2 id="dm-title">メールで直接送る</h2>
+      <div class="direct-mail-row">
+        <a class="direct-mail-address" id="dm-address"></a>
+        <button class="pill" id="dm-copy" type="button">アドレスをコピー</button>
+      </div>
+      <p class="direct-mail-status" id="dm-status" role="status"></p>
+      <noscript><p>メールアドレスの表示には JavaScript が必要です。</p></noscript>
+    </section>
+    <h2 class="form-title">フォームから送る</h2>
     <form class="contact-form" id="contact-form" novalidate>
       <div class="field">
         <label for="cf-name">お名前<span class="optional">(任意)</span></label>
@@ -67,10 +77,10 @@
         <label for="cf-check"><span id="cf-check-q"></span></label>
         <input type="text" id="cf-check" name="check" inputmode="numeric" autocomplete="off" required>
       </div>
-      <p class="form-note">送信ボタンを押すと、入力内容を反映したメールソフトが起動します。</p>
-      <button class="form-submit" type="submit">メールソフトで送信</button>
+      <p class="form-note">ボタンを押すと、入力内容の入ったメールソフトが開きます。メールソフトで送信すると、お問い合わせが届きます。</p>
+      <button class="form-submit" type="submit">メールソフトを開く</button>
       <p class="form-error" id="cf-error" role="alert" hidden></p>
-      <p class="form-success" id="cf-success" hidden>メールソフトを起動しました。そのまま送信してください。</p>
+      <p class="form-success" id="cf-success" hidden>まだ送信は完了していません。開いたメールソフトで送信してください。メールソフトが開かない場合は、お手数ですが、上のメールアドレス宛てに直接お送りください。</p>
     </form>
   </div>
 </main>
@@ -138,6 +148,21 @@
     const contactUser = "irvvee.design.marketing";
     const contactDomain = "gmail.com";
     const contactAddress = `${contactUser}@${contactDomain}`;
+
+    const addressEl = document.getElementById("dm-address");
+    const copyStatusEl = document.getElementById("dm-status");
+    addressEl.href = `mailto:${contactAddress}`;
+    addressEl.textContent = contactAddress;
+
+    document.getElementById("dm-copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(contactAddress);
+        copyStatusEl.textContent = "コピーしました。メールの宛先に貼り付けてください。";
+      } catch {
+        window.getSelection().selectAllChildren(addressEl);
+        copyStatusEl.textContent = "自動でコピーできませんでした。選択されたアドレスをコピーしてください。";
+      }
+    });
 
     const showError = (msg) => {
       errorEl.textContent = msg;
